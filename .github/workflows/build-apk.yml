@@ -6,33 +6,45 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - name: Extract ZIP
+    steps:
+      - name: Download Project
+        uses: actions/checkout@v4
+
+      - name: Check ZIP
+        run: |
+          ls -lah
+          unzip -l Mulzzx.zip
+
+      - name: Extract Project
         run: |
           mkdir project
           unzip -o Mulzzx.zip -d project
-          find project -name pubspec.yaml
+          test -f project/pubspec.yaml
+          ls -lah project
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: subosito/flutter-action@v2
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
 
+      - name: Check Flutter
+        run: flutter doctor -v
+
       - name: Build APK
+        working-directory: project
         run: |
-          cd project
-          ROOT=$(find . -name pubspec.yaml -printf '%h\n' | head -1)
-          cd "$ROOT"
           flutter pub get
           flutter build apk --release
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: Mulzzx-APK
-          path: project/**/build/app/outputs/flutter-apk/app-release.apk
+          path: project/build/app/outputs/flutter-apk/app-release.apk
